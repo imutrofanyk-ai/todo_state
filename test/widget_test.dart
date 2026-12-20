@@ -68,4 +68,22 @@ void main() {
     expect(find.text('Нова назва'), findsOneWidget);
     expect(find.text('Стара назва'), findsNothing);
   });
+
+  testWidgets('позначення справи не перебудовує поле введення (етап 2)',
+      (tester) async {
+    await tester.pumpWidget(const TodoApp());
+    await addTodo(tester, 'Справа');
+
+    final log = <String>[];
+    final original = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) => log.add(message ?? '');
+    addTearDown(() => debugPrint = original);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    expect(log, contains('build: TodoCounter'));
+    expect(log, contains('build: TodoListView'));
+    expect(log, isNot(contains('build: AddTodoForm')));
+  });
 }
