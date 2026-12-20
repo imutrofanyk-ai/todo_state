@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models/todo.dart';
+import '../state/todo_scope.dart';
 
-/// Екран редагування справи (ЕТАП 1: зберігає через колбек).
+/// Екран редагування справи (ЕТАП 2: зберігає прямо в моделі через TodoScope).
 class EditTodoScreen extends StatefulWidget {
-  const EditTodoScreen({super.key, required this.todo, required this.onSave});
+  const EditTodoScreen({super.key, required this.todo});
 
   final Todo todo;
-  final void Function(String title, String description) onSave;
 
   @override
   State<EditTodoScreen> createState() => _EditTodoScreenState();
@@ -33,12 +33,14 @@ class _EditTodoScreenState extends State<EditTodoScreen> {
       setState(() => _error = 'Назва не може бути порожньою');
       return;
     }
-    widget.onSave(title, _descriptionController.text.trim());
+    TodoScope.read(context)
+        .update(widget.todo.id, title, _descriptionController.text.trim());
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: EditTodoScreen');
     return Scaffold(
       appBar: AppBar(title: const Text('Редагування справи')),
       body: Padding(

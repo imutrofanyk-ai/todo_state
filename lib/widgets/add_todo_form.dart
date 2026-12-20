@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../state/todo_scope.dart';
+
 /// Форма додавання справи. Текст у полях і повідомлення про помилку —
 /// ефемерний стан цього віджета (setState + TextEditingController).
+/// Модель читається через TodoScope.read, тобто БЕЗ підписки: позначення
+/// чи видалення справи цю форму не перебудовує.
 class AddTodoForm extends StatefulWidget {
-  const AddTodoForm({super.key, required this.onAdd});
-
-  final void Function(String title, String description) onAdd;
+  const AddTodoForm({super.key});
 
   @override
   State<AddTodoForm> createState() => _AddTodoFormState();
@@ -29,7 +31,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
       setState(() => _error = 'Назва не може бути порожньою');
       return;
     }
-    widget.onAdd(title, _descriptionController.text.trim());
+    TodoScope.read(context).add(title, _descriptionController.text.trim());
     _titleController.clear();
     _descriptionController.clear();
     setState(() => _error = null);
@@ -37,6 +39,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: AddTodoForm');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Column(

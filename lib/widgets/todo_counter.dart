@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Лічильник «виконано N з M» для AppBar.
-class TodoCounter extends StatelessWidget {
-  const TodoCounter({super.key, required this.done, required this.total});
+import '../state/todo_scope.dart';
 
-  final int done;
-  final int total;
+/// Лічильник «виконано N з M» для AppBar. Підписаний на модель через of().
+class TodoCounter extends StatelessWidget {
+  const TodoCounter({super.key});
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: TodoCounter');
+    final model = TodoScope.of(context);
     return Padding(
       padding: const EdgeInsets.only(right: 16),
-      child: Center(child: Text('виконано $done з $total')),
+      child: Center(child: Text('виконано ${model.doneCount} з ${model.total}')),
     );
   }
 }
