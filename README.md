@@ -25,6 +25,11 @@ flutter test
 flutter run
 ```
 
+> Примітка. У Flutter 3.50 `package:flutter/material.dart` позначено застарілим,
+> тому віджети Material імпортуються з офіційного пакета команди Flutter
+> `material_ui` (міграція командою `dart fix --apply --code=migrate_design_widgets`).
+> Сторонніх бібліотек керування станом немає.
+
 ## Етапи роботи (git-теги)
 
 | Тег | Що зроблено |
@@ -74,36 +79,65 @@ lib/
 
 ## Журнал перебудов (етап 2)
 
-У `build()` ключових віджетів стоїть `debugPrint('build: <Віджет>')`. Очікуваний
-вивід у консолі `flutter run` (дії виконуються по черзі в запущеному застосунку):
+У `build()` ключових віджетів стоїть `debugPrint('build: <Віджет>')`. Нижче справжній
+вивід консолі `flutter run -d chrome` (Flutter 3.50.3) за один сеанс: запуск, додавання
+справи, позначення виконаною, відкриття екрана редагування й збереження, видалення
+свайпом зі «Скасувати».
 
 ```text
-# Запуск застосунку
+Starting application from main method in: org-dartlang-app:///web_entrypoint.dart.
 build: AddTodoForm
-build: TodoCounter
 build: TodoListView
-
-# Додали справу «Купити молоко»
 build: TodoCounter
+build: AddTodoForm
+build: TodoListView
+build: TodoCounter
+build: TodoTile#1
 build: TodoListView
 build: TodoTile#1
-
-# Позначили справу виконаною (чекбокс)
 build: TodoCounter
+build: EditTodoScreen
 build: TodoListView
 build: TodoTile#1
+build: TodoCounter
+build: EditTodoScreen
+build: TodoListView
+build: TodoTile#1
+build: TodoCounter
+build: TodoListView
+build: TodoCounter
+build: TodoListView
+build: TodoCounter
+build: TodoTile#1
+build: TodoListView
+build: TodoCounter
+build: TodoListView
+build: TodoCounter
+build: TodoTile#1
+Application finished.
 ```
 
-Під час позначення справи **немає** рядка `build: AddTodoForm`: поле введення
-не перебудовується. Те саме перевіряє тест у `test/widget_test.dart`.
+Що видно з журналу:
 
-> Перед здачею замініть цей блок фрагментом зі свого запуску `flutter run`
-> (правда з консолі краща за очікувану).
+- Перші три рядки: запуск, перша побудова екрана.
+- Наступні чотири (`AddTodoForm`, `TodoListView`, `TodoCounter`, `TodoTile#1`):
+  додано справу. `AddTodoForm` тут перебудовується через **власний** `setState`
+  (очищення помилки, ефемерний стан форми), а не через зміну списку.
+- Після цього рядок `build: AddTodoForm` **більше не з'являється**: позначення
+  виконаною, редагування, видалення й «Скасувати» перебудовують лише `TodoListView`,
+  `TodoCounter` та потрібні `TodoTile#N`. Поле введення нової справи не чіпається.
+- `EditTodoScreen` будується лише при відкритті екрана редагування.
+
+Те саме перевіряє тест у `test/widget_test.dart`.
 
 ## Скриншоти основних екранів
 
-> Додайте свої скриншоти (список, фільтр, SnackBar «Скасувати», екран
-> редагування) у `docs/screenshots/` і підключіть тут:
->
-> `![Список справ](docs/screenshots/list.png)`
-> `![Редагування](docs/screenshots/edit.png)`
+![Список справ](docs/screenshots/list.png)
+
+![Фільтр «Виконані»](docs/screenshots/filter.png)
+
+![Екран редагування](docs/screenshots/edit.png)
+
+![Видалення зі «Скасувати»](docs/screenshots/undo.png)
+
+![Помилка порожньої назви](docs/screenshots/error.png)
